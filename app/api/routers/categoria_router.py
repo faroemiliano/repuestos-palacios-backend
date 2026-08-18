@@ -16,6 +16,7 @@ from app.schemas.categoria_schemas import (
 
 from app.services.categoria_service import (
     create_categoria_service,
+    delete_categoria_service,
     get_categoria_by_slug_service,
     get_categoria_service,
     get_categorias_raiz_service,
@@ -185,3 +186,25 @@ def update_categoria(
         )
 
     return categoria
+
+@router.delete(
+    "/{categoria_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def delete_categoria(
+    categoria_id: int,
+    db: Session = Depends(get_db),
+):
+    try:
+        eliminado = delete_categoria_service(db, categoria_id)
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(error),
+        )
+
+    if not eliminado:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Categoría no encontrada.",
+        )

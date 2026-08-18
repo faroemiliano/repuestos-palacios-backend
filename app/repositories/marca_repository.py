@@ -1,6 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.models.categoria_marca import CategoriaMarca
 from app.models.marca import Marca
 from app.schemas.marca_schemas import (
     MarcaCreate,
@@ -112,3 +113,33 @@ def delete_marca(
 
     db.delete(marca)
     db.commit()
+
+def get_marcas_by_categoria(
+    db: Session,
+    categoria_id: int,
+    solo_activas: bool = True,
+) -> list[Marca]:
+
+    query = (
+        select(Marca)
+        .join(
+            CategoriaMarca,
+            CategoriaMarca.marca_id == Marca.id,
+        )
+        .where(
+            CategoriaMarca.categoria_id == categoria_id,
+        )
+    )
+
+    if solo_activas:
+        query = query.where(
+            Marca.activo.is_(True)
+        )
+
+    query = query.order_by(
+        Marca.nombre.asc()
+    )
+
+    return list(
+        db.scalars(query).all()
+    )

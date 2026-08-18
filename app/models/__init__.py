@@ -7,6 +7,8 @@ from app.models.especificacion_producto import (
 )
 from app.models.consulta import Consulta
 from app.models.admin import Admin
+from app.models.cliente import Cliente
+from app.models.categoria_marca import CategoriaMarca
 
 
 __all__ = [
@@ -17,4 +19,6 @@ __all__ = [
     "EspecificacionProducto",
     "Consulta",
     "Admin",
+    "Cliente",
+    "CategoriaMarca",
 ]

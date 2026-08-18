@@ -9,6 +9,7 @@ from app.database.base import Base
 
 if TYPE_CHECKING:
     from app.models.producto import Producto
+    from app.models.categoria import Categoria
 
 
 class Marca(Base):
@@ -65,4 +66,9 @@ class Marca(Base):
 
     productos: Mapped[list["Producto"]] = relationship(
         back_populates="marca",
+    )
+
+    categorias: Mapped[list["Categoria"]] = relationship(
+        secondary="categoria_marca",
+        back_populates="marcas",
     )

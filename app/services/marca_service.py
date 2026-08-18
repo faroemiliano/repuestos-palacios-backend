@@ -4,11 +4,11 @@ from sqlalchemy.orm import Session
 from app.models.marca import Marca
 from app.repositories.marca_repository import (
     create_marca,
-    
     get_marca,
     get_marca_by_nombre,
     get_marca_by_slug,
     get_marcas,
+    get_marcas_by_categoria,
     update_marca,
 )
 from app.schemas.marca_schemas import (
@@ -22,10 +22,6 @@ def create_marca_service(
     marca_data: MarcaCreate,
 ) -> Marca:
 
-    # =========================
-    # VALIDAR NOMBRE
-    # =========================
-
     marca_existente = get_marca_by_nombre(
         db,
         marca_data.nombre,
@@ -35,10 +31,6 @@ def create_marca_service(
         raise ValueError(
             "Ya existe una marca con ese nombre."
         )
-
-    # =========================
-    # GENERAR SLUG
-    # =========================
 
     slug_base = slugify(
         marca_data.nombre
@@ -55,10 +47,6 @@ def create_marca_service(
         slug = f"{slug_base}-{contador}"
 
         contador += 1
-
-    # =========================
-    # CREAR MARCA
-    # =========================
 
     return create_marca(
         db,
@@ -133,9 +121,52 @@ def update_marca_service(
                 "Ya existe una marca con ese nombre."
             )
 
-    # =========================
-    # ACTUALIZAR
-    # =========================
+        # =========================
+        # ACTUALIZAR SLUG
+        # =========================
+
+        slug_base = slugify(
+            marca_data.nombre
+        )
+
+        slug = slug_base
+        contador = 2
+
+        while True:
+
+            marca_slug = get_marca_by_slug(
+                db,
+                slug,
+            )
+
+            if (
+                marca_slug is None
+                or marca_slug.id == marca.id
+            ):
+                break
+
+            slug = f"{slug_base}-{contador}"
+            contador += 1
+
+        marca_data = marca_data.model_copy(
+            update={
+                "nombre": marca_data.nombre,
+            }
+        )
+
+        update_data = marca_data.model_dump(
+            exclude_unset=True
+        )
+
+        update_data["slug"] = slug
+
+        for campo, valor in update_data.items():
+            setattr(marca, campo, valor)
+
+        db.commit()
+        db.refresh(marca)
+
+        return marca
 
     return update_marca(
         db,
@@ -157,6 +188,7 @@ def delete_marca_service(
     if marca is None:
         return False
 
+    # Eliminación lógica
     marca.activo = False
 
     db.commit()
@@ -164,12 +196,14 @@ def delete_marca_service(
 
     return True
 
-def get_marca_by_slug_service(
+def get_marcas_by_categoria_service(
     db: Session,
-    slug: str,
-) -> Marca | None:
+    categoria_id: int,
+    solo_activas: bool = True,
+) -> list[Marca]:
 
-    return get_marca_by_slug(
+    return get_marcas_by_categoria(
         db,
-        slug,
+        categoria_id,
+        solo_activas,
     )

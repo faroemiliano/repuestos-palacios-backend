@@ -1,9 +1,11 @@
 from datetime import datetime
+from decimal import Decimal
 
 from sqlalchemy import (
     Boolean,
     DateTime,
     ForeignKey,
+    Numeric,
     String,
     Text,
     func,
@@ -53,12 +55,32 @@ class Producto(Base):
         nullable=True,
     )
 
+    precio: Mapped[Decimal | None] = mapped_column(
+        Numeric(14, 2),
+        nullable=True,
+    )
+
     categoria_id: Mapped[int] = mapped_column(
         ForeignKey(
             "categorias.id",
             ondelete="RESTRICT",
         ),
         nullable=False,
+        index=True,
+    )
+
+    tipo_id: Mapped[int] = mapped_column(
+        ForeignKey(
+            "categorias.id",
+            ondelete="RESTRICT",
+        ),
+        nullable=False,
+        index=True,
+    )
+
+    linea_id: Mapped[int | None] = mapped_column(
+        ForeignKey("categorias.id", ondelete="RESTRICT"),
+        nullable=True,
         index=True,
     )
 
@@ -99,13 +121,21 @@ class Producto(Base):
     )
 
     categoria: Mapped["Categoria"] = relationship(
+        "Categoria",
+        foreign_keys=[categoria_id],
         back_populates="productos",
     )
 
-    categoria_id: Mapped[int] = mapped_column(
-        ForeignKey("categorias.id"),
-        nullable=False,
+    tipo: Mapped["Categoria"] = relationship(
+        "Categoria",
+        foreign_keys=[tipo_id],
     )
+
+    linea: Mapped["Categoria | None"] = relationship(
+        "Categoria",
+        foreign_keys=[linea_id],
+    )
+   
 
     marca: Mapped["Marca"] = relationship(
         back_populates="productos",

@@ -1,3 +1,4 @@
+from pathlib import Path
 from sqlalchemy import update
 from sqlalchemy.orm import Session
 
@@ -131,6 +132,23 @@ def delete_imagen_producto_service(
 
     if imagen is None:
         return False
+
+    # =========================
+    # ELIMINAR ARCHIVO FÍSICO
+    # =========================
+
+    if imagen.url.startswith("/uploads/"):
+
+        ruta_archivo = Path(
+            imagen.url.lstrip("/")
+        )
+
+        if ruta_archivo.exists():
+            ruta_archivo.unlink()
+
+    # =========================
+    # ELIMINAR REGISTRO BD
+    # =========================
 
     delete_imagen_producto(
         db,

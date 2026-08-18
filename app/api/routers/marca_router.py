@@ -2,16 +2,19 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
+
 from app.schemas.marca_schemas import (
     MarcaCreate,
     MarcaResponse,
     MarcaUpdate,
 )
+
 from app.services.marca_service import (
     create_marca_service,
     delete_marca_service,
-    get_marca_by_slug_service,
     get_marca_service,
+    get_marca_by_slug_service,
+    get_marcas_by_categoria_service,
     get_marcas_service,
     update_marca_service,
 )
@@ -32,13 +35,16 @@ def create_marca(
     marca_data: MarcaCreate,
     db: Session = Depends(get_db),
 ):
+
     try:
+
         return create_marca_service(
             db,
             marca_data,
         )
 
     except ValueError as e:
+
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(e),
@@ -53,32 +59,51 @@ def get_marcas(
     solo_activas: bool = False,
     db: Session = Depends(get_db),
 ):
+
     return get_marcas_service(
         db,
         solo_activas,
     )
 
+@router.get(
+    "/categoria/{categoria_id}",
+    response_model=list[MarcaResponse],
+)
+def get_marcas_por_categoria(
+    categoria_id: int,
+    solo_activas: bool = True,
+    db: Session = Depends(get_db),
+):
+
+    return get_marcas_by_categoria_service(
+        db,
+        categoria_id,
+        solo_activas,
+    )
 
 @router.get(
     "/slug/{slug}",
     response_model=MarcaResponse,
 )
-def get_marca_por_slug(
+def get_marca_by_slug(
     slug: str,
     db: Session = Depends(get_db),
 ):
+
     marca = get_marca_by_slug_service(
         db,
         slug,
     )
 
     if marca is None:
+
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Marca no encontrada.",
         )
 
     return marca
+
 
 @router.get(
     "/{marca_id}",
@@ -88,12 +113,14 @@ def get_marca(
     marca_id: int,
     db: Session = Depends(get_db),
 ):
+
     marca = get_marca_service(
         db,
         marca_id,
     )
 
     if marca is None:
+
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Marca no encontrada.",
@@ -111,7 +138,9 @@ def update_marca(
     marca_data: MarcaUpdate,
     db: Session = Depends(get_db),
 ):
+
     try:
+
         marca = update_marca_service(
             db,
             marca_id,
@@ -119,6 +148,7 @@ def update_marca(
         )
 
         if marca is None:
+
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Marca no encontrada.",
@@ -127,6 +157,7 @@ def update_marca(
         return marca
 
     except ValueError as e:
+
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(e),
@@ -141,12 +172,14 @@ def delete_marca(
     marca_id: int,
     db: Session = Depends(get_db),
 ):
+
     eliminado = delete_marca_service(
         db,
         marca_id,
     )
 
     if not eliminado:
+
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Marca no encontrada.",

@@ -1,10 +1,9 @@
-from google.oauth2 import id_token
-from google.auth.transport import requests
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.security import create_access_token
 from app.models.admin import Admin
+from app.services.google_auth_service import verificar_credencial_google
 
 
 def login_with_google(
@@ -12,11 +11,7 @@ def login_with_google(
     credential: str,
 ) -> str:
 
-    google_data = id_token.verify_oauth2_token(
-        credential,
-        requests.Request(),
-        settings.GOOGLE_CLIENT_ID,
-    )
+    google_data = verificar_credencial_google(credential)
 
     google_id = google_data.get("sub")
     email = google_data.get("email")

@@ -9,6 +9,7 @@ from app.models import (
     EspecificacionProducto,
     Consulta,
     Admin,
+    
 )
 
 from logging.config import fileConfig

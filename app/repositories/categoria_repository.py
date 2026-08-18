@@ -73,6 +73,10 @@ def get_categorias(
 
     query = select(Categoria)
 
+    query = query.where(
+        ~Categoria.slug.startswith("linea-")
+    )
+
     if solo_activas:
         query = query.where(
             Categoria.activo.is_(True)
@@ -98,6 +102,9 @@ def get_subcategorias(
             Categoria.categoria_padre_id
             == categoria_padre_id
         )
+        .where(
+            Categoria.activo.is_(True)
+        )
         .order_by(
             Categoria.nombre.asc()
         )
@@ -116,6 +123,12 @@ def get_categorias_raiz(
         select(Categoria)
         .where(
             Categoria.categoria_padre_id.is_(None)
+        )
+        .where(
+            ~Categoria.slug.startswith("linea-")
+        )
+        .where(
+            Categoria.activo.is_(True)
         )
         .order_by(
             Categoria.nombre.asc()

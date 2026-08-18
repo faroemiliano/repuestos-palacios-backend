@@ -11,6 +11,7 @@ from sqlalchemy.orm import relationship
 
 if TYPE_CHECKING:
     from app.models.producto import Producto
+    from app.models.marca import Marca
 
 class Categoria(Base):
     __tablename__ = "categorias"
@@ -82,5 +83,12 @@ class Categoria(Base):
     )
 
     productos: Mapped[list["Producto"]] = relationship(
+        "Producto",
+        foreign_keys="Producto.categoria_id",
         back_populates="categoria",
+    )
+
+    marcas: Mapped[list["Marca"]] = relationship(
+        secondary="categoria_marca",
+        back_populates="categorias",
     )

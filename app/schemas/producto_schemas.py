@@ -3,6 +3,10 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 
+# =========================================================
+# PRODUCTO BASE
+# =========================================================
+
 class ProductoBase(BaseModel):
     nombre: str = Field(
         min_length=2,
@@ -21,9 +25,17 @@ class ProductoBase(BaseModel):
 
     descripcion: str | None = None
 
+    precio: float | None = Field(default=None, ge=0)
+
     categoria_id: int = Field(
         gt=0,
     )
+
+    tipo_id: int = Field(
+        gt=0,
+    )
+
+    linea_id: int | None = Field(default=None, gt=0)
 
     marca_id: int = Field(
         gt=0,
@@ -33,6 +45,10 @@ class ProductoBase(BaseModel):
 
     destacado: bool = False
 
+
+# =========================================================
+# CREAR PRODUCTO
+# =========================================================
 
 class ProductoCreate(BaseModel):
     nombre: str = Field(
@@ -47,14 +63,30 @@ class ProductoCreate(BaseModel):
 
     descripcion: str | None = None
 
-    categoria_id: int
+    precio: float | None = Field(default=None, ge=0)
 
-    marca_id: int
+    categoria_id: int = Field(
+        gt=0,
+    )
+
+    tipo_id: int = Field(
+        gt=0,
+    )
+
+    linea_id: int | None = Field(default=None, gt=0)
+
+    marca_id: int = Field(
+        gt=0,
+    )
 
     activo: bool = True
 
     destacado: bool = False
 
+
+# =========================================================
+# ACTUALIZAR PRODUCTO
+# =========================================================
 
 class ProductoUpdate(BaseModel):
     nombre: str | None = Field(
@@ -77,10 +109,19 @@ class ProductoUpdate(BaseModel):
 
     descripcion: str | None = None
 
+    precio: float | None = Field(default=None, ge=0)
+
     categoria_id: int | None = Field(
         default=None,
         gt=0,
     )
+
+    tipo_id: int | None = Field(
+        default=None,
+        gt=0,
+    )
+
+    linea_id: int | None = Field(default=None, gt=0)
 
     marca_id: int | None = Field(
         default=None,
@@ -92,6 +133,10 @@ class ProductoUpdate(BaseModel):
     destacado: bool | None = None
 
 
+# =========================================================
+# IMAGEN
+# =========================================================
+
 class ProductoImagenResponse(BaseModel):
     id: int
     url: str
@@ -102,6 +147,10 @@ class ProductoImagenResponse(BaseModel):
         from_attributes=True,
     )
 
+
+# =========================================================
+# PRODUCTO RESPONSE
+# =========================================================
 
 class ProductoResponse(ProductoBase):
     id: int
@@ -116,6 +165,10 @@ class ProductoResponse(ProductoBase):
     )
 
 
+# =========================================================
+# CATEGORIA
+# =========================================================
+
 class ProductoCategoriaResponse(BaseModel):
     id: int
     nombre: str
@@ -125,6 +178,30 @@ class ProductoCategoriaResponse(BaseModel):
     )
 
 
+# =========================================================
+# TIPO
+# =========================================================
+
+class ProductoTipoResponse(BaseModel):
+    id: int
+    nombre: str
+
+    model_config = ConfigDict(
+        from_attributes=True,
+    )
+
+
+class ProductoLineaResponse(BaseModel):
+    id: int
+    nombre: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+# =========================================================
+# MARCA
+# =========================================================
+
 class ProductoMarcaResponse(BaseModel):
     id: int
     nombre: str
@@ -133,6 +210,10 @@ class ProductoMarcaResponse(BaseModel):
         from_attributes=True,
     )
 
+
+# =========================================================
+# ESPECIFICACION
+# =========================================================
 
 class ProductoEspecificacionResponse(BaseModel):
     id: int
@@ -145,16 +226,50 @@ class ProductoEspecificacionResponse(BaseModel):
     )
 
 
+# =========================================================
+# PRODUCTO DETALLE
+# =========================================================
+
 class ProductoDetalleResponse(ProductoResponse):
     categoria: ProductoCategoriaResponse
+    tipo: ProductoTipoResponse
+    linea: ProductoLineaResponse | None = None
     marca: ProductoMarcaResponse
-    imagenes: list[ProductoImagenResponse] = []
-    especificaciones: list[ProductoEspecificacionResponse] = []
 
+    imagenes: list[ProductoImagenResponse] = []
+
+    especificaciones: list[
+        ProductoEspecificacionResponse
+    ] = []
+
+
+# =========================================================
+# PRODUCTO LISTADO
+# =========================================================
+
+class ProductoListadoItemResponse(ProductoResponse):
+    categoria: ProductoCategoriaResponse
+    tipo: ProductoTipoResponse
+    linea: ProductoLineaResponse | None = None
+    marca: ProductoMarcaResponse
+
+    model_config = ConfigDict(
+        from_attributes=True,
+    )
+
+
+# =========================================================
+# RESPUESTA PAGINADA
+# =========================================================
 
 class ProductoListadoResponse(BaseModel):
-    items: list[ProductoResponse]
+    items: list[ProductoListadoItemResponse]
+
     total: int
     page: int
     limit: int
     total_paginas: int
+
+    model_config = ConfigDict(
+        from_attributes=True,
+    )

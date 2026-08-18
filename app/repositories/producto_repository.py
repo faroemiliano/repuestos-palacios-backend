@@ -12,6 +12,10 @@ from app.schemas.producto_schemas import (
 )
 
 
+# =========================================================
+# CREAR PRODUCTO
+# =========================================================
+
 def create_producto(
     db: Session,
     producto_data: ProductoCreate,
@@ -23,8 +27,13 @@ def create_producto(
         codigo=producto_data.codigo,
         slug=slug,
         descripcion=producto_data.descripcion,
-        marca_id=producto_data.marca_id,
+        precio=producto_data.precio,
+
         categoria_id=producto_data.categoria_id,
+        tipo_id=producto_data.tipo_id,
+        linea_id=producto_data.linea_id,
+        marca_id=producto_data.marca_id,
+
         destacado=producto_data.destacado,
         activo=producto_data.activo,
     )
@@ -35,6 +44,106 @@ def create_producto(
 
     return producto
 
+
+# =========================================================
+# OPCIONES PARA FILTROS DEL CATÁLOGO
+# =========================================================
+
+def get_categorias_con_productos(
+    db: Session,
+) -> list[Categoria]:
+
+    query = (
+        select(Categoria)
+        .join(
+            Producto,
+            Producto.categoria_id == Categoria.id,
+        )
+        .where(
+            Categoria.activo.is_(True),
+            Producto.activo.is_(True),
+        )
+        .distinct()
+        .order_by(Categoria.nombre.asc())
+    )
+
+    return list(db.scalars(query).all())
+
+
+def get_tipos_por_categoria(
+    db: Session,
+    categoria_id: int,
+) -> list[Categoria]:
+
+    query = (
+        select(Categoria)
+        .join(
+            Producto,
+            Producto.tipo_id == Categoria.id,
+        )
+        .where(
+            Producto.categoria_id == categoria_id,
+            Producto.tipo_id != categoria_id,
+            Categoria.activo.is_(True),
+            Producto.activo.is_(True),
+        )
+        .distinct()
+        .order_by(Categoria.nombre.asc())
+    )
+
+    return list(db.scalars(query).all())
+
+
+def get_marcas_por_categoria_y_tipo(
+    db: Session,
+    categoria_id: int,
+    tipo_id: int,
+) -> list[Marca]:
+
+    query = (
+        select(Marca)
+        .join(
+            Producto,
+            Producto.marca_id == Marca.id,
+        )
+        .where(
+            Producto.categoria_id == categoria_id,
+            Producto.tipo_id == tipo_id,
+            Marca.activo.is_(True),
+            Producto.activo.is_(True),
+        )
+        .distinct()
+        .order_by(Marca.nombre.asc())
+    )
+
+    return list(db.scalars(query).all())
+
+
+def get_lineas_por_categoria_y_tipo(
+    db: Session,
+    categoria_id: int,
+    tipo_id: int,
+) -> list[Categoria]:
+
+    query = (
+        select(Categoria)
+        .join(Producto, Producto.linea_id == Categoria.id)
+        .where(
+            Producto.categoria_id == categoria_id,
+            Producto.tipo_id == tipo_id,
+            Producto.activo.is_(True),
+        )
+        .distinct()
+        .order_by(Categoria.nombre.asc())
+    )
+
+    return list(db.scalars(query).all())
+
+
+# =========================================================
+# OBTENER PRODUCTO POR ID
+# =========================================================
+
 def get_producto(
     db: Session,
     producto_id: int,
@@ -44,6 +153,8 @@ def get_producto(
         select(Producto)
         .options(
             selectinload(Producto.categoria),
+            selectinload(Producto.tipo),
+            selectinload(Producto.linea),
             selectinload(Producto.marca),
             selectinload(Producto.imagenes),
             selectinload(Producto.especificaciones),
@@ -56,17 +167,36 @@ def get_producto(
     return db.scalar(query)
 
 
+# =========================================================
+# OBTENER PRODUCTO POR SLUG
+# =========================================================
+
 def get_producto_by_slug(
     db: Session,
     slug: str,
 ) -> Producto | None:
 
-    return db.scalar(
-        select(Producto).where(
+    query = (
+        select(Producto)
+        .options(
+            selectinload(Producto.categoria),
+            selectinload(Producto.tipo),
+            selectinload(Producto.linea),
+            selectinload(Producto.marca),
+            selectinload(Producto.imagenes),
+            selectinload(Producto.especificaciones),
+        )
+        .where(
             Producto.slug == slug
         )
     )
 
+    return db.scalar(query)
+
+
+# =========================================================
+# OBTENER PRODUCTO POR CÓDIGO
+# =========================================================
 
 def get_producto_by_codigo(
     db: Session,
@@ -74,17 +204,24 @@ def get_producto_by_codigo(
 ) -> Producto | None:
 
     return db.scalar(
-        select(Producto).where(
+        select(Producto)
+        .where(
             Producto.codigo == codigo
         )
     )
 
 
+# =========================================================
+# LISTAR PRODUCTOS
+# =========================================================
+
 def get_productos(
     db: Session,
     buscar: str | None = None,
     categoria_id: int | None = None,
+    tipo_id: int | None = None,
     marca_id: int | None = None,
+    linea_id: int | None = None,
     destacado: bool | None = None,
     solo_activos: bool = True,
     page: int = 1,
@@ -92,23 +229,33 @@ def get_productos(
     orden: str = "nombre_asc",
 ) -> tuple[list[Producto], int]:
 
+    # =====================================================
+    # QUERY PRINCIPAL
+    # =====================================================
+
     query = (
         select(Producto)
         .options(
             selectinload(Producto.categoria),
+            selectinload(Producto.tipo),
+            selectinload(Producto.linea),
             selectinload(Producto.marca),
             selectinload(Producto.imagenes),
             selectinload(Producto.especificaciones),
         )
     )
 
+    # =====================================================
+    # QUERY COUNT
+    # =====================================================
+
     count_query = select(
         func.count(Producto.id)
     )
 
-    # =========================
+    # =====================================================
     # SOLO ACTIVOS
-    # =========================
+    # =====================================================
 
     if solo_activos:
 
@@ -122,9 +269,9 @@ def get_productos(
             filtro_activo
         )
 
-    # =========================
-    # CATEGORIA
-    # =========================
+    # =====================================================
+    # CATEGORÍA
+    # =====================================================
 
     if categoria_id is not None:
 
@@ -140,9 +287,27 @@ def get_productos(
             filtro_categoria
         )
 
-    # =========================
+    # =====================================================
+    # TIPO
+    # =====================================================
+
+    if tipo_id is not None:
+
+        filtro_tipo = (
+            Producto.tipo_id == tipo_id
+        )
+
+        query = query.where(
+            filtro_tipo
+        )
+
+        count_query = count_query.where(
+            filtro_tipo
+        )
+
+    # =====================================================
     # MARCA
-    # =========================
+    # =====================================================
 
     if marca_id is not None:
 
@@ -158,9 +323,16 @@ def get_productos(
             filtro_marca
         )
 
-    # =========================
+    if linea_id is not None:
+
+        filtro_linea = Producto.linea_id == linea_id
+
+        query = query.where(filtro_linea)
+        count_query = count_query.where(filtro_linea)
+
+    # =====================================================
     # DESTACADOS
-    # =========================
+    # =====================================================
 
     if destacado is not None:
 
@@ -176,62 +348,93 @@ def get_productos(
             filtro_destacado
         )
 
-    # =========================
-    # BUSQUEDA
-    # =========================
+    # =====================================================
+    # BÚSQUEDA
+    # =====================================================
 
     if buscar:
 
-        termino = f"%{buscar.strip()}%"
+        termino_limpio = buscar.strip()
 
-        especificacion_existe = exists(
-            select(1).where(
-                EspecificacionProducto.producto_id
-                == Producto.id,
+        if termino_limpio:
 
-                or_(
-                    EspecificacionProducto.nombre.ilike(
-                        termino
+            termino = f"%{termino_limpio}%"
+
+            # -------------------------------------------------
+            # BUSCAR EN ESPECIFICACIONES
+            # -------------------------------------------------
+
+            especificacion_existe = exists(
+                select(1)
+                .where(
+                    EspecificacionProducto.producto_id
+                    == Producto.id,
+
+                    or_(
+                        EspecificacionProducto.nombre.ilike(
+                            termino
+                        ),
+
+                        EspecificacionProducto.valor.ilike(
+                            termino
+                        ),
                     ),
-
-                    EspecificacionProducto.valor.ilike(
-                        termino
-                    ),
-                ),
+                )
             )
-        )
 
-        filtro_busqueda = or_(
-            Producto.nombre.ilike(termino),
+            # -------------------------------------------------
+            # BUSCAR EN PRODUCTO
+            # CATEGORÍA
+            # TIPO
+            # MARCA
+            # ESPECIFICACIONES
+            # -------------------------------------------------
 
-            Producto.codigo.ilike(termino),
+            filtro_busqueda = or_(
+                Producto.nombre.ilike(
+                    termino
+                ),
 
-            Producto.descripcion.ilike(
-                termino
-            ),
+                Producto.codigo.ilike(
+                    termino
+                ),
 
-            Producto.marca.has(
-                Marca.nombre.ilike(termino)
-            ),
+                Producto.descripcion.ilike(
+                    termino
+                ),
 
-            Producto.categoria.has(
-                Categoria.nombre.ilike(termino)
-            ),
+                Producto.marca.has(
+                    Marca.nombre.ilike(
+                        termino
+                    )
+                ),
 
-            especificacion_existe,
-        )
+                Producto.categoria.has(
+                    Categoria.nombre.ilike(
+                        termino
+                    )
+                ),
 
-        query = query.where(
-            filtro_busqueda
-        )
+                Producto.tipo.has(
+                    Categoria.nombre.ilike(
+                        termino
+                    )
+                ),
 
-        count_query = count_query.where(
-            filtro_busqueda
-        )
+                especificacion_existe,
+            )
 
-    # =========================
+            query = query.where(
+                filtro_busqueda
+            )
+
+            count_query = count_query.where(
+                filtro_busqueda
+            )
+
+    # =====================================================
     # ORDEN
-    # =========================
+    # =====================================================
 
     if orden == "nombre_desc":
 
@@ -257,9 +460,9 @@ def get_productos(
             Producto.nombre.asc()
         )
 
-    # =========================
-    # PAGINACION
-    # =========================
+    # =====================================================
+    # PAGINACIÓN
+    # =====================================================
 
     offset = (page - 1) * limit
 
@@ -269,9 +472,9 @@ def get_productos(
         .limit(limit)
     )
 
-    # =========================
-    # EJECUCION
-    # =========================
+    # =====================================================
+    # EJECUCIÓN
+    # =====================================================
 
     productos = list(
         db.scalars(query).all()
@@ -284,6 +487,10 @@ def get_productos(
     return productos, total
 
 
+# =========================================================
+# PRODUCTOS POR CATEGORÍA
+# =========================================================
+
 def get_productos_por_categoria(
     db: Session,
     categoria_id: int,
@@ -291,6 +498,13 @@ def get_productos_por_categoria(
 
     query = (
         select(Producto)
+        .options(
+            selectinload(Producto.categoria),
+            selectinload(Producto.tipo),
+            selectinload(Producto.marca),
+            selectinload(Producto.imagenes),
+            selectinload(Producto.especificaciones),
+        )
         .where(
             Producto.categoria_id == categoria_id
         )
@@ -304,6 +518,10 @@ def get_productos_por_categoria(
     )
 
 
+# =========================================================
+# PRODUCTOS POR MARCA
+# =========================================================
+
 def get_productos_por_marca(
     db: Session,
     marca_id: int,
@@ -311,6 +529,13 @@ def get_productos_por_marca(
 
     query = (
         select(Producto)
+        .options(
+            selectinload(Producto.categoria),
+            selectinload(Producto.tipo),
+            selectinload(Producto.marca),
+            selectinload(Producto.imagenes),
+            selectinload(Producto.especificaciones),
+        )
         .where(
             Producto.marca_id == marca_id
         )
@@ -323,6 +548,10 @@ def get_productos_por_marca(
         db.scalars(query).all()
     )
 
+
+# =========================================================
+# ACTUALIZAR PRODUCTO
+# =========================================================
 
 def update_producto(
     db: Session,
@@ -347,6 +576,10 @@ def update_producto(
 
     return producto
 
+
+# =========================================================
+# ELIMINAR PRODUCTO
+# =========================================================
 
 def delete_producto(
     db: Session,

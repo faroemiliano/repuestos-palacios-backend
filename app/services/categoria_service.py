@@ -1,7 +1,9 @@
 from slugify import slugify
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.models.categoria import Categoria
+from app.models.producto import Producto
 
 from app.repositories.categoria_repository import (
     create_categoria,
@@ -284,10 +286,30 @@ def delete_categoria_service(
     if categoria is None:
         return False
 
-    # Baja lógica
-    categoria.activo = False
+    if categoria.activo:
+        raise ValueError("Solo se pueden eliminar categorías inactivas.")
 
+    producto_asociado = db.scalar(
+        select(Producto.id).where(
+            or_(
+                Producto.categoria_id == categoria.id,
+                Producto.tipo_id == categoria.id,
+                Producto.linea_id == categoria.id,
+            )
+        ).limit(1)
+    )
+    if producto_asociado is not None:
+        raise ValueError("No se puede eliminar: la categoría tiene productos asociados.")
+
+    subcategoria = db.scalar(
+        select(Categoria.id)
+        .where(Categoria.categoria_padre_id == categoria.id)
+        .limit(1)
+    )
+    if subcategoria is not None:
+        raise ValueError("No se puede eliminar: la categoría tiene subcategorías.")
+
+    db.delete(categoria)
     db.commit()
-    db.refresh(categoria)
 
     return True
