@@ -19,6 +19,14 @@ class Settings(BaseSettings):
         "https://repuestos-palacios-frontend-a0kzr48a0-faroemilianos-projects.vercel.app"
     )
 
+    def es_email_admin(self, email: str) -> bool:
+        emails_autorizados = {
+            valor.strip().lower()
+            for valor in self.ADMIN_GOOGLE_EMAIL.split(",")
+            if valor.strip()
+        }
+        return email.strip().lower() in emails_autorizados
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

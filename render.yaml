@@ -16,7 +16,7 @@ services:
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: ADMIN_GOOGLE_EMAIL
-        value: cuatrodecopasfood@gmail.com
+        value: cuatrodecopasfood@gmail.com,bannonlucas59@gmail.com
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: JWT_ALGORITHM
@@ -24,4 +24,4 @@ services:
       - key: JWT_EXPIRE_MINUTES
         value: 60
       - key: CORS_ORIGINS
-        value: https://repuestos-palacios-frontend-a0kzr48a0-faroemilianos-projects.vercel.app
+        value: https://repuestos-palacios-frontend.vercel.app,https://repuestos-palacios-frontend-a0kzr48a0-faroemilianos-projects.vercel.app

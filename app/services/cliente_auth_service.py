@@ -31,7 +31,7 @@ def login_cliente_con_google(db: Session, credential: str) -> tuple[str, Cliente
     if not google_id or not email:
         raise ValueError("Credenciales de Google inválidas.")
 
-    if email.lower() == settings.ADMIN_GOOGLE_EMAIL.lower():
+    if settings.es_email_admin(email):
         raise ValueError("Esta cuenta es administradora. Ingresá desde /admin/login.")
 
     cliente = db.query(Cliente).filter(Cliente.google_id == google_id).first()

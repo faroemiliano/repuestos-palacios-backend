@@ -21,7 +21,7 @@ def login_with_google(
     if not google_id or not email:
         raise ValueError("Credenciales de Google inválidas.")
 
-    if email.lower() != settings.ADMIN_GOOGLE_EMAIL.lower():
+    if not settings.es_email_admin(email):
         raise ValueError("Esta cuenta no está autorizada.")
 
     admin = (
