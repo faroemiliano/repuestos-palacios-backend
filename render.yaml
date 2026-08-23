@@ -16,7 +16,7 @@ services:
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: ADMIN_GOOGLE_EMAIL
-        value: cuatrodecopasfood@gmail.com,bannonlucas59@gmail.com,juliopereyra538@gmail.com
+        value: cuatrodecopasfood@gmail.com,bannonlucas59@gmail.com,ventasrepuestospalacios@gmail.com
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: JWT_ALGORITHM
