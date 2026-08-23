@@ -27,6 +27,7 @@ def _perfil_response(cliente: Cliente) -> ClientePerfilResponse:
         email=cliente.email,
         telefono=cliente.telefono,
         foto=cliente.foto,
+        estado=cliente.estado,
         perfil_completo=perfil_completo(cliente),
     )
 

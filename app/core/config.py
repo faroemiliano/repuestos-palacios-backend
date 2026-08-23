@@ -13,6 +13,11 @@ class Settings(BaseSettings):
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRE_MINUTES: int = 60
+    CORS_ORIGINS: str = (
+        "http://localhost:5173,"
+        "http://127.0.0.1:5173,"
+        "https://repuestos-palacios-frontend-a0kzr48a0-faroemilianos-projects.vercel.app"
+    )
 
     model_config = SettingsConfigDict(
         env_file=".env",

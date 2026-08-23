@@ -27,6 +27,7 @@ def create_producto(
         codigo=producto_data.codigo,
         slug=slug,
         descripcion=producto_data.descripcion,
+        equivalencias=producto_data.equivalencias,
         precio=producto_data.precio,
 
         categoria_id=producto_data.categoria_id,

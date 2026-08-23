@@ -55,6 +55,11 @@ class Producto(Base):
         nullable=True,
     )
 
+    equivalencias: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
+
     precio: Mapped[Decimal | None] = mapped_column(
         Numeric(14, 2),
         nullable=True,

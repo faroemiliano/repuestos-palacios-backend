@@ -8,7 +8,7 @@ from app.core.security import decode_access_token
 from app.database.session import get_db
 from app.models.admin import Admin
 from app.models.cliente import Cliente
-from app.services.cliente_auth_service import perfil_completo
+from app.services.cliente_auth_service import ESTADO_APROBADO, perfil_completo
 
 
 def puede_ver_precios(
@@ -33,7 +33,12 @@ def puede_ver_precios(
 
     if payload.get("type") == "cliente":
         cliente = db.get(Cliente, subject_id)
-        return bool(cliente and cliente.activo and perfil_completo(cliente))
+        return bool(
+            cliente
+            and cliente.activo
+            and cliente.estado == ESTADO_APROBADO
+            and perfil_completo(cliente)
+        )
 
     return False
 

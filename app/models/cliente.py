@@ -16,6 +16,9 @@ class Cliente(Base):
     empresa: Mapped[str | None] = mapped_column(String(150), nullable=True)
     telefono: Mapped[str | None] = mapped_column(String(50), nullable=True)
     foto: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    estado: Mapped[str] = mapped_column(
+        String(20), default="pendiente", server_default="pendiente", nullable=False
+    )
     activo: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
     actualizado_en: Mapped[datetime] = mapped_column(

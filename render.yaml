@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: repuestos-palacios-backend
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: repuestos-palacios-db
+          property: connectionString
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: ADMIN_GOOGLE_EMAIL
+        value: cuatrodecopasfood@gmail.com
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: JWT_EXPIRE_MINUTES
+        value: 60
+      - key: CORS_ORIGINS
+        value: https://repuestos-palacios-frontend-a0kzr48a0-faroemilianos-projects.vercel.app
+
+databases:
+  - name: repuestos-palacios-db
+    plan: free
+    databaseName: repuestos_palacios
+    user: repuestos_palacios

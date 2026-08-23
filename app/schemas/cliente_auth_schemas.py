@@ -18,6 +18,7 @@ class ClientePerfilResponse(BaseModel):
     email: EmailStr
     telefono: str | None
     foto: str | None
+    estado: str
     perfil_completo: bool
 
     model_config = {"from_attributes": True}
@@ -27,3 +28,7 @@ class ClienteTokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     cliente: ClientePerfilResponse
+
+
+class ClienteSolicitudResponse(ClientePerfilResponse):
+    creado_en: str

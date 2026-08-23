@@ -9,6 +9,7 @@ from app.models.consulta import Consulta
 from app.models.admin import Admin
 from app.models.cliente import Cliente
 from app.models.categoria_marca import CategoriaMarca
+from app.models.actualizacion_precio import ActualizacionPrecio, DetalleActualizacionPrecio
 
 
 __all__ = [
@@ -21,4 +22,6 @@ __all__ = [
     "Admin",
     "Cliente",
     "CategoriaMarca",
+    "ActualizacionPrecio",
+    "DetalleActualizacionPrecio",
 ]

@@ -25,6 +25,8 @@ class ProductoBase(BaseModel):
 
     descripcion: str | None = None
 
+    equivalencias: str | None = None
+
     precio: float | None = Field(default=None, ge=0)
 
     categoria_id: int = Field(
@@ -62,6 +64,8 @@ class ProductoCreate(BaseModel):
     )
 
     descripcion: str | None = None
+
+    equivalencias: str | None = None
 
     precio: float | None = Field(default=None, ge=0)
 
@@ -108,6 +112,8 @@ class ProductoUpdate(BaseModel):
     )
 
     descripcion: str | None = None
+
+    equivalencias: str | None = None
 
     precio: float | None = Field(default=None, ge=0)
 
