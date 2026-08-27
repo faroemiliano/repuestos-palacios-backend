@@ -122,7 +122,14 @@ def get_producto_por_slug(
     db: Session = Depends(get_db),
 ):
     producto = get_producto_by_slug_service(db, slug)
-    if producto is None:
+    if (
+        producto is None
+        or not producto.activo
+        or not producto.categoria.activo
+        or not producto.tipo.activo
+        or not producto.marca.activo
+        or (producto.linea is not None and not producto.linea.activo)
+    ):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Producto no encontrado.",

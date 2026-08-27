@@ -1,7 +1,9 @@
 from slugify import slugify
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from app.models.marca import Marca
+from app.models.producto import Producto
 from app.repositories.marca_repository import (
     create_marca,
     get_marca,
@@ -101,6 +103,15 @@ def update_marca_service(
 
     if marca is None:
         return None
+
+    # Desactivar una marca retira todos sus productos. Reactivarla no cambia
+    # productos: el administrador decide cuáles habilitar uno por uno.
+    if marca_data.activo is False and marca.activo:
+        db.execute(
+            update(Producto)
+            .where(Producto.marca_id == marca.id)
+            .values(activo=False)
+        )
 
     # =========================
     # VALIDAR NOMBRE

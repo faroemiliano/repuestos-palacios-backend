@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
+from app.api.dependencies import require_admin
 
 from app.schemas.marca_schemas import (
     MarcaCreate,
@@ -33,6 +34,7 @@ router = APIRouter(
 )
 def create_marca(
     marca_data: MarcaCreate,
+    _admin=Depends(require_admin),
     db: Session = Depends(get_db),
 ):
 
@@ -136,6 +138,7 @@ def get_marca(
 def update_marca(
     marca_id: int,
     marca_data: MarcaUpdate,
+    _admin=Depends(require_admin),
     db: Session = Depends(get_db),
 ):
 
@@ -170,6 +173,7 @@ def update_marca(
 )
 def delete_marca(
     marca_id: int,
+    _admin=Depends(require_admin),
     db: Session = Depends(get_db),
 ):
 

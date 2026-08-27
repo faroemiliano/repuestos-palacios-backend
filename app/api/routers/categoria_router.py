@@ -7,6 +7,7 @@ from fastapi import (
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
+from app.api.dependencies import require_admin
 
 from app.schemas.categoria_schemas import (
     CategoriaCreate,
@@ -38,6 +39,7 @@ router = APIRouter(
 )
 def create_categoria(
     categoria_data: CategoriaCreate,
+    _admin=Depends(require_admin),
     db: Session = Depends(get_db),
 ):
 
@@ -160,6 +162,7 @@ def get_categoria(
 def update_categoria(
     categoria_id: int,
     categoria_data: CategoriaUpdate,
+    _admin=Depends(require_admin),
     db: Session = Depends(get_db),
 ):
 
@@ -193,6 +196,7 @@ def update_categoria(
 )
 def delete_categoria(
     categoria_id: int,
+    _admin=Depends(require_admin),
     db: Session = Depends(get_db),
 ):
     try:

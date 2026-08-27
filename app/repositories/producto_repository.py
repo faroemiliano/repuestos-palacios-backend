@@ -63,6 +63,12 @@ def get_categorias_con_productos(
         .where(
             Categoria.activo.is_(True),
             Producto.activo.is_(True),
+            Producto.tipo.has(Categoria.activo.is_(True)),
+            Producto.marca.has(Marca.activo.is_(True)),
+            or_(
+                Producto.linea_id.is_(None),
+                Producto.linea.has(Categoria.activo.is_(True)),
+            ),
         )
         .distinct()
         .order_by(Categoria.nombre.asc())
@@ -87,6 +93,12 @@ def get_tipos_por_categoria(
             Producto.tipo_id != categoria_id,
             Categoria.activo.is_(True),
             Producto.activo.is_(True),
+            Producto.categoria.has(Categoria.activo.is_(True)),
+            Producto.marca.has(Marca.activo.is_(True)),
+            or_(
+                Producto.linea_id.is_(None),
+                Producto.linea.has(Categoria.activo.is_(True)),
+            ),
         )
         .distinct()
         .order_by(Categoria.nombre.asc())
@@ -112,6 +124,12 @@ def get_marcas_por_categoria_y_tipo(
             Producto.tipo_id == tipo_id,
             Marca.activo.is_(True),
             Producto.activo.is_(True),
+            Producto.categoria.has(Categoria.activo.is_(True)),
+            Producto.tipo.has(Categoria.activo.is_(True)),
+            or_(
+                Producto.linea_id.is_(None),
+                Producto.linea.has(Categoria.activo.is_(True)),
+            ),
         )
         .distinct()
         .order_by(Marca.nombre.asc())
@@ -133,6 +151,10 @@ def get_lineas_por_categoria_y_tipo(
             Producto.categoria_id == categoria_id,
             Producto.tipo_id == tipo_id,
             Producto.activo.is_(True),
+            Categoria.activo.is_(True),
+            Producto.categoria.has(Categoria.activo.is_(True)),
+            Producto.tipo.has(Categoria.activo.is_(True)),
+            Producto.marca.has(Marca.activo.is_(True)),
         )
         .distinct()
         .order_by(Categoria.nombre.asc())
@@ -260,7 +282,16 @@ def get_productos(
 
     if solo_activos:
 
-        filtro_activo = Producto.activo.is_(True)
+        filtro_activo = (
+            Producto.activo.is_(True)
+            & Producto.categoria.has(Categoria.activo.is_(True))
+            & Producto.tipo.has(Categoria.activo.is_(True))
+            & Producto.marca.has(Marca.activo.is_(True))
+            & or_(
+                Producto.linea_id.is_(None),
+                Producto.linea.has(Categoria.activo.is_(True)),
+            )
+        )
 
         query = query.where(
             filtro_activo
@@ -507,7 +538,15 @@ def get_productos_por_categoria(
             selectinload(Producto.especificaciones),
         )
         .where(
-            Producto.categoria_id == categoria_id
+            Producto.categoria_id == categoria_id,
+            Producto.activo.is_(True),
+            Producto.categoria.has(Categoria.activo.is_(True)),
+            Producto.tipo.has(Categoria.activo.is_(True)),
+            Producto.marca.has(Marca.activo.is_(True)),
+            or_(
+                Producto.linea_id.is_(None),
+                Producto.linea.has(Categoria.activo.is_(True)),
+            ),
         )
         .order_by(
             Producto.nombre.asc()
@@ -538,7 +577,15 @@ def get_productos_por_marca(
             selectinload(Producto.especificaciones),
         )
         .where(
-            Producto.marca_id == marca_id
+            Producto.marca_id == marca_id,
+            Producto.activo.is_(True),
+            Producto.categoria.has(Categoria.activo.is_(True)),
+            Producto.tipo.has(Categoria.activo.is_(True)),
+            Producto.marca.has(Marca.activo.is_(True)),
+            or_(
+                Producto.linea_id.is_(None),
+                Producto.linea.has(Categoria.activo.is_(True)),
+            ),
         )
         .order_by(
             Producto.nombre.asc()

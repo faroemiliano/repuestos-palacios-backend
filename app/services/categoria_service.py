@@ -1,5 +1,5 @@
 from slugify import slugify
-from sqlalchemy import or_, select
+from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
 from app.models.categoria import Categoria
@@ -177,6 +177,22 @@ def update_categoria_service(
 
     if categoria is None:
         return None
+
+    # Desactivar una categoría/tipo/línea retira también sus productos.
+    # Al reactivarla, los productos conservan su estado para poder
+    # habilitarlos individualmente desde el panel.
+    if categoria_data.activo is False and categoria.activo:
+        db.execute(
+            update(Producto)
+            .where(
+                or_(
+                    Producto.categoria_id == categoria.id,
+                    Producto.tipo_id == categoria.id,
+                    Producto.linea_id == categoria.id,
+                )
+            )
+            .values(activo=False)
+        )
 
     # =========================
     # VALIDAR NOMBRE
