@@ -34,6 +34,6 @@ class DetalleActualizacionPrecio(Base):
         ForeignKey("actualizaciones_precios.id", ondelete="CASCADE"), nullable=False, index=True
     )
     producto_id: Mapped[int] = mapped_column(
-        ForeignKey("productos.id", ondelete="RESTRICT"), nullable=False, index=True
+        ForeignKey("productos.id", ondelete="CASCADE"), nullable=False, index=True
     )
     precio_anterior: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
